@@ -1,0 +1,43 @@
+// NEW:
+//
+// 使用protobuf 2步骤：
+// 1. 通过.proto定义数据结构，并使用protoc生成Go代码
+// 2. 在项目代码中引用生成的Go代码
+
+syntax = "proto3";
+
+// 定义Protobuf的逻辑包名
+// - 在 Protobuf 世界中这是命名空间，不等同于 Go 中的包名
+package geecachepb;
+
+// 指定生成Go代码时的目标包名和导入路径
+// - "geecache/geecachepb"：生成文件的 import 路径
+// - "pb"：生成 Go 包名
+// 用于解决 Protobuf 生成代码跨包导入时的路径错误问题，配合 proto-ge-go 工具
+option go_package = "geecache/geecachepb;pb";
+
+// Request 消息
+// 定义客户端请求的结构
+// - Request 消息与 `/_geecache/<group><key>` 接口匹配
+// - group：对应缓存的命名空间（如一个数据表或逻辑分组）
+// - key：请求的具体缓存值
+message Request {
+  string group = 1;
+  string key = 2;
+}
+
+// Response 消息
+// 定义服务器的相应结构：
+// - value 是缓存中对应的 key 的值，类型为 bytes（二进制数组）
+// 使用 bytes 而不是 string 是为了支持任意类型的序列化数据（图片、JSON 等）
+message Response {
+  bytes value = 1;
+}
+
+// 定义一个 RPC 服务，包含一个 Get 方法
+// - 方法名：Get
+// - 请求类型：Request
+// - 响应类型： Response
+service GroupCache {
+  rpc Get(Request) returns (Response);
+}
