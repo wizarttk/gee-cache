@@ -156,6 +156,9 @@ func (p *HTTPPool) PickPeer(key string) (PeerGetter, bool) {
 //
 // 3. 零开销
 // 因为赋给了空白标识符 _，不会产生任何运行时开销或存储。
+//
+// 4. 修改提醒
+// 在你或其他人未来修改代码时，如果意外地破坏了接口的一致性，编译器会立即报错，从而避免运行时错误。
 var _ PeerPicker = (*HTTPPool)(nil)
 
 // NEW: HTTP客户端，负责对远程节点发起请求
